@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Egyptian Clockwork Puzzle</title>
+    <style>
+        :root {
+            --primary-bg: #121212;
+            --secondary-bg: #1E1E1E;
+            --accent-gold: #FFD700;
+            --accent-silver: #C0C0C0;
+            --accent-bronze: #CD7F32;
+            --text-primary: #E0E0E0;
+            --text-secondary: #A0A0A0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            font-size: 2.5vh;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            padding: 15px;
+            position: relative;
+        }
+
+        header {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 2px solid #333;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 4vh;
+            font-weight: bold;
+            color: var(--accent-gold);
+            white-space: nowrap;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .puzzle-container {
+            display: flex;
+            flex: 1;
+            gap: 2vw;
+            padding: 2vh 0;
+        }
+
+        .gear-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .gear-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2vh;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .gear {
+            width: 15vw;
+            height: 15vw;
+            min-width: 100px;
+            min-height: 100px;
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4vh;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .gear.gold {
+            background-color: var(--accent-gold);
+            color: #8B7500;
+            border: 0.5vw solid #8B7500;
+        }
+
+        .gear.silver {
+            background-color: var(--accent-silver);
+            color: #696969;
+            border: 0.5vw solid #696969;
+        }
+
+        .gear.bronze {
+            background-color: var(--accent-bronze);
+            color: #5D3A00;
+            border: 0.5vw solid #5D3A00;
+        }
+
+        .gear::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 0.8vw solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.3);
+            border-right-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .gear::after {
+            content: "";
+            position: absolute;
+            width: 20%;
+            height: 20%;
+            border-radius: 50%;
+            background-color: var(--secondary-bg);
+            border: 0.3vw solid rgba(0, 0, 0, 0.5);
+        }
+
+        .turn-counter {
+            font-size: 2.5vh;
+            color: var(--text-secondary);
+        }
+
+        .clue-box {
+            flex: 1;
+            background-color: var(--secondary-bg);
+            border-radius: 1.5vw;
+            padding: 2vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            margin-top: 2vh;
+            overflow: auto;
+            max-height: 40vh;
+        }
+
+        .clue-header {
+            color: var(--accent-gold);
+            font-size: 3vh;
+            margin: 0 0 2vh 0;
+            text-align: center;
+        }
+
+        .clue-content {
+            flex: 1;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 2vh;
+            border-radius: 1vw;
+            font-size: 2.5vh;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            overflow-y: auto;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 4vw;
+            padding: 2vh 0;
+            flex: 0 0 auto;
+        }
+
+        button {
+            padding: 2vh 4vw;
+            border: none;
+            border-radius: 3vw;
+            font-size: 2.5vh;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 15vw;
+        }
+
+        .submit-btn {
+            background-color: var(--accent-gold);
+            color: #5D3A00;
+        }
+
+        .reset-btn {
+            background-color: #333;
+            color: var(--text-primary);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .hint-btn {
+            background-color: #2a2a2a;
+            color: var(--text-primary);
+            padding: 1.5vh 3vw;
+            font-size: 2vh;
+            margin-top: 2vh;
+            align-self: center;
+        }
+
+        .success-message {
+            display: none;
+            font-size: 3vh;
+            color: var(--accent-gold);
+            text-align: center;
+            padding: 2vh;
+            background-color: var(--secondary-bg);
+            border-radius: 1.5vw;
+            margin: 2vh auto;
+            animation: pulse 2s infinite;
+            max-width: 80%;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 1vh 0;
+            color: var(--text-secondary);
+            font-size: 2vh;
+            flex: 0 0 auto;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-bg);
+            padding: 3vh;
+            border-radius: 2vw;
+            max-width: 80%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            border: 2px solid var(--accent-gold);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1vh;
+            right: 1vh;
+            background: none;
+            border: none;
+            color: var(--accent-gold);
+            font-size: 3vh;
+            cursor: pointer;
+            padding: 0.5vh 1vw;
+        }
+
+        .modal-title {
+            color: var(--accent-gold);
+            font-size: 3vh;
+            margin-bottom: 2vh;
+            text-align: center;
+        }
+
+        .modal-message {
+            font-size: 2.5vh;
+            line-height: 1.5;
+            margin-bottom: 2vh;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #2a2a2a;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-gold);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Modal for messages -->
+        <div class="modal-overlay" id="message-modal">
+            <div class="modal-content">
+                <button class="modal-close" id="modal-close">&times;</button>
+                <h3 class="modal-title" id="modal-title">Message</h3>
+                <div class="modal-message" id="modal-message"></div>
+            </div>
+        </div>
+
+        <header>
+            <div class="logo">Chamber of Cryptographic Gears</div>
+        </header>
+
+        <div class="main-content">
+            <div class="puzzle-container">
+                <!-- Gold Gear Section -->
+                <div class="gear-section">
+                    <div class="gear-wrapper">
+                        <div class="gear gold" id="gold-gear" data-turns="0">𓃭</div>
+                        <div class="turn-counter" id="gold-counter">Turns: 0</div>
+                    </div>
+                    <div class="clue-box">
+                        <h3 class="clue-header">Golden Gear Cipher</h3>
+                        <div class="clue-content">
+                            V'Z GUR AHZORE BS QNLF VA N JRRX
+                            (ROT13)
+                        </div>
+                        <button class="hint-btn" id="gold-hint-btn">Hint</button>
+                    </div>
+                </div>
+
+                <!-- Silver Gear Section -->
+                <div class="gear-section">
+                    <div class="gear-wrapper">
+                        <div class="gear silver" id="silver-gear" data-turns="0">𓂀</div>
+                        <div class="turn-counter" id="silver-counter">Turns: 0</div>
+                    </div>
+                    <div class="clue-box">
+                        <h3 class="clue-header">Silver Gear Cipher</h3>
+                        <div class="clue-content">
+                            ABCDEFGHIJKLMNOPQRSTUVWXYZ
+                            ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+                            DEFGHIJKLMNOPQRSTUVWXYZABC
+                            
+                            WKH QXPEHU RI VLGHV LQ D VTXDUH
+                        </div>
+                        <button class="hint-btn" id="silver-hint-btn">Hint</button>
+                    </div>
+                </div>
+
+                <!-- Bronze Gear Section -->
+                <div class="gear-section">
+                    <div class="gear-wrapper">
+                        <div class="gear bronze" id="bronze-gear" data-turns="0">𓁹</div>
+                        <div class="turn-counter" id="bronze-counter">Turns: 0</div>
+                    </div>
+                    <div class="clue-box">
+                        <h3 class="clue-header">Bronze Gear Cipher</h3>
+                        <div class="clue-content">
+                            A = 1   B = 2   C = 3   D = 4
+                            E = 5   F = 6   G = 7   H = 8
+                            I = 9   J = 10  K = 11  L = 12
+                            M = 13  N = 14  O = 15  P = 16
+                            Q = 17  R = 18  S = 19  T = 20
+                            U = 21  V = 22  W = 23  X = 24
+                            Y = 25  Z = 26
+                            
+                            T W E N T Y   M I N U S   E I G H T E E N
+                        </div>
+                        <button class="hint-btn" id="bronze-hint-btn">Hint</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-message" id="success-message">
+                You solved the Clockworker's Cryptographic Gears!
+            </div>
+
+            <div class="controls">
+                <button class="submit-btn" id="submit-btn">Submit Solution</button>
+                <button class="reset-btn" id="reset-btn">Reset Gears</button>
+            </div>
+        </div>
+
+        <footer>
+            Decrypt the ciphers to learn how many turns each gear requires
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const goldGear = document.getElementById('gold-gear');
+            const silverGear = document.getElementById('silver-gear');
+            const bronzeGear = document.getElementById('bronze-gear');
+            const goldCounter = document.getElementById('gold-counter');
+            const silverCounter = document.getElementById('silver-counter');
+            const bronzeCounter = document.getElementById('bronze-counter');
+            const successMessage = document.getElementById('success-message');
+            const submitBtn = document.getElementById('submit-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            
+            // Modal elements
+            const modalOverlay = document.getElementById('message-modal');
+            const modalClose = document.getElementById('modal-close');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            
+            // Hint buttons
+            const goldHintBtn = document.getElementById('gold-hint-btn');
+            const silverHintBtn = document.getElementById('silver-hint-btn');
+            const bronzeHintBtn = document.getElementById('bronze-hint-btn');
+
+            // Required turns (solutions to the ciphers)
+            const requiredTurns = {
+                gold: 7,      // ROT13: "V'Z GUR AHZORE BS QNLF VA N JRYY" → "I'M THE NUMBER OF DAYS IN A WEEK" → 7
+                silver: 4,   // Caesar +3: "WKH QXPEHU RI VLGHV LQ D VTXDUH" → "THE NUMBER OF SIDES IN A SQUARE" → 4
+                bronze: 2     // A=1 cipher: "TWENTY MINUS EIGHTEEN" → 20 - 18 = 2
+            };
+
+            // Current turns
+            let turns = {
+                gold: 0,
+                silver: 0,
+                bronze: 0
+            };
+
+            // Show modal with message
+            function showModal(title, message) {
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                modalOverlay.style.display = 'flex';
+            }
+
+            // Close modal
+            function closeModal() {
+                modalOverlay.style.display = 'none';
+            }
+
+            // Gear click handler
+            function handleGearClick(gear, type) {
+                turns[type]++;
+                gear.dataset.turns = turns[type];
+                
+                // Rotate gear
+                const rotation = turns[type] * 45;
+                gear.style.transform = `rotate(${rotation}deg)`;
+                
+                // Update counter
+                document.getElementById(`${type}-counter`).textContent = `Turns: ${turns[type]}`;
+            }
+
+            // Check if puzzle is solved
+            function checkSuccess() {
+                let correctCount = 0;
+                let incorrectGears = [];
+                let feedbackTitle = "";
+                let feedbackMessage = "";
+                
+                // Check each gear
+                if (turns.gold === requiredTurns.gold) {
+                    correctCount++;
+                } else {
+                    incorrectGears.push("Golden");
+                }
+                
+                if (turns.silver === requiredTurns.silver) {
+                    correctCount++;
+                } else {
+                    incorrectGears.push("Silver");
+                }
+                
+                if (turns.bronze === requiredTurns.bronze) {
+                    correctCount++;
+                } else {
+                    incorrectGears.push("Bronze");
+                }
+
+                // Prepare feedback
+                if (correctCount === 3) {
+                    successMessage.style.display = 'block';
+                    return true;
+                } else {
+                    if (correctCount === 0) {
+                        feedbackTitle = "Try Again!";
+                        feedbackMessage = "You solved none of the gears correctly!";
+                    } else {
+                        feedbackTitle = "Partial Success!";
+                        feedbackMessage = `You solved ${correctCount} gear${correctCount > 1 ? 's' : ''} correctly!\n\n`;
+                        feedbackMessage += `Still need to solve: ${incorrectGears.join(', ')} gear${incorrectGears.length > 1 ? 's' : ''}.`;
+                    }
+                    showModal(feedbackTitle, feedbackMessage);
+                    return false;
+                }
+            }
+
+            // Reset all gears
+            function resetGears() {
+                turns = {
+                    gold: 0,
+                    silver: 0,
+                    bronze: 0
+                };
+
+                [goldGear, silverGear, bronzeGear].forEach(gear => {
+                    gear.dataset.turns = 0;
+                    gear.style.transform = 'rotate(0deg)';
+                });
+
+                goldCounter.textContent = 'Turns: 0';
+                silverCounter.textContent = 'Turns: 0';
+                bronzeCounter.textContent = 'Turns: 0';
+                successMessage.style.display = 'none';
+            }
+
+            // Add event listeners
+            goldGear.addEventListener('click', () => handleGearClick(goldGear, 'gold'));
+            silverGear.addEventListener('click', () => handleGearClick(silverGear, 'silver'));
+            bronzeGear.addEventListener('click', () => handleGearClick(bronzeGear, 'bronze'));
+            
+            submitBtn.addEventListener('click', checkSuccess);
+            
+            resetBtn.addEventListener('click', resetGears);
+            
+            modalClose.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+
+            // Hint buttons
+            goldHintBtn.addEventListener('click', function() {
+                showModal("Golden Gear Hint", "ROT13: Each letter is rotated 13 places in the alphabet\n\nExample: A → N, B → O, etc.");
+            });
+            
+            silverHintBtn.addEventListener('click', function() {
+                showModal("Silver Gear Hint", "Caesar Cipher: Shift each letter back by 3 positions\n\nExample: D → A, E → B, etc.");
+            });
+            
+            bronzeHintBtn.addEventListener('click', function() {
+                showModal("Bronze Gear Hint", "A=1 cipher: Convert each word to numbers and perform the subtraction\n\nTWENTY MINUS EIGHTEEN = (20 + 23 + 5 + 14 + 20 + 25) - (5 + 9 + 7 + 8 + 20 + 5 + 5 + 14)");
+            });
+
+            // Force landscape orientation on mobile
+            function lockOrientation() {
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(e => {
+                        console.log("Orientation lock failed: ", e);
+                    });
+                }
+            }
+
+            // Check if mobile device
+            if (/Mobi|Android/i.test(navigator.userAgent)) {
+                lockOrientation();
+                window.addEventListener('orientationchange', lockOrientation);
+            }
+        });
+    </script>
+</body>
+</html>
